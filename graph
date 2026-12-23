@@ -1,0 +1,129 @@
+#include <stdio.h>
+#include <string.h>
+#define MAX 20
+
+char city[MAX][30];
+int graph[MAX][MAX], n;
+
+void createGraph() {
+    int i, j;
+
+    printf("Enter number of cities: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++) {
+        printf("Enter city name: ");
+        scanf("%s", city[i]);
+    }
+
+    for (i = 0; i < n; i++) {
+        for (j = i + 1; j < n; j++) {
+            printf("Road between %s and %s (1/0): ",
+                   city[i], city[j]);
+
+            scanf("%d", &graph[i][j]);
+            graph[j][i] = graph[i][j];
+        }
+    }
+}
+
+void displayGraph() {
+    int i, j;
+
+    printf("\nAdjacency Matrix:\n");
+
+    for (i = 0; i < n; i++) {
+        for (j = 0; j < n; j++)
+            printf("%d ", graph[i][j]);
+
+        printf("\n");
+    }
+}
+
+void dfs(int v, int visited[]) {
+    int i;
+
+    visited[v] = 1;
+    printf("%s ", city[v]);
+
+    for (i = 0; i < n; i++) {
+        if (graph[v][i] == 1 && visited[i] == 0)
+            dfs(i, visited);
+    }
+}
+
+int findCity(char name[]) {
+    int i;
+
+    for (i = 0; i < n; i++) {
+        if (strcmp(city[i], name) == 0)
+            return i;
+    }
+
+    return -1;
+}
+
+void reachable() {
+    char name[30];
+    int v, visited[MAX] = {0};
+
+    printf("Enter starting city: ");
+    scanf("%s", name);
+
+    v = findCity(name);
+
+    if (v == -1) {
+        printf("City not found!");
+        return;
+    }
+
+    printf("Reachable cities: ");
+    dfs(v, visited);
+}
+
+void checkConnected() {
+    char a[30], b[30];
+    int v, target, visited[MAX] = {0};
+
+    printf("Enter two cities: ");
+    scanf("%s%s", a, b);
+
+    v = findCity(a);
+    target = findCity(b);
+
+    if (v == -1 || target == -1) {
+        printf("City not found!");
+        return;
+    }
+
+    dfs(v, visited);
+
+    if (visited[target])
+        printf("\nCities are connected.");
+    else
+        printf("\nCities are not connected.");
+}
+
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\n\n1. Create Graph");
+        printf("\n2. Display Graph");
+        printf("\n3. Reachable Cities");
+        printf("\n4. Check Connection");
+        printf("\n5. Exit");
+
+        printf("\nEnter choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: createGraph(); break;
+            case 2: displayGraph(); break;
+            case 3: reachable(); break;
+            case 4: checkConnected(); break;
+            case 5: return 0;
+            default: printf("Invalid choice!");
+        }
+    }
+}
