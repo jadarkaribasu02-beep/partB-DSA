@@ -1,0 +1,160 @@
+#include <stdio.h>
+#include <ctype.h>
+#include <string.h>
+
+#define MAX 100
+
+char stack[MAX];
+int top = -1;
+
+void push(char c)
+{
+    stack[++top] = c;
+}
+
+char pop()
+{
+    return stack[top--];
+}
+
+int priority(char c)
+{
+    if (c == '^')
+        return 3;
+    if (c == '*' || c == '/' || c == '%')
+        return 2;
+    if (c == '+' || c == '-')
+        return 1;
+    return 0;
+}
+
+int isOpen(char c)
+{
+    return c == '(' || c == '{' || c == '[';
+}
+
+int isClose(char c)
+{
+    return c == ')' || c == '}' || c == ']';
+}
+
+int match(char a, char b)
+{
+    return (a == '(' && b == ')') ||
+           (a == '{' && b == '}') ||
+           (a == '[' && b == ']');
+}
+
+/* Expression Validation */
+int validate(char exp[])
+{
+    int i, expect = 1;
+    char c;
+
+    top = -1;
+
+    for (i = 0; exp[i] != '\0'; i++)
+    {
+        c = exp[i];
+
+        if (isspace(c))
+            continue;
+
+        if (isalnum(c))
+        {
+            if (!expect)
+                return 0;
+            expect = 0;
+        }
+        else if (isOpen(c))
+        {
+            if (!expect)
+                return 0;
+            push(c);
+        }
+        else if (isClose(c))
+        {
+            if (top == -1 || !match(pop(), c))
+                return 0;
+            expect = 0;
+        }
+        else if (priority(c) > 0)
+        {
+            if (expect)
+                return 0;
+            expect = 1;
+        }
+        else
+            return 0;
+    }
+
+    return top == -1 && !expect;
+}
+
+/* Infix to Postfix */
+void infixToPostfix(char exp[])
+{
+    char postfix[MAX], c;
+    int i, j = 0;
+
+    top = -1;
+
+    for (i = 0; exp[i] != '\0'; i++)
+    {
+        c = exp[i];
+
+        if (isspace(c))
+            continue;
+
+        if (isalnum(c))
+            postfix[j++] = c;
+
+        else if (isOpen(c))
+            push(c);
+
+        else if (isClose(c))
+        {
+            while (top != -1 && !isOpen(stack[top]))
+                postfix[j++] = pop();
+
+            pop();
+        }
+        else
+        {
+            while (top != -1 && !isOpen(stack[top]) &&
+                   priority(stack[top]) >= priority(c))
+            {
+                postfix[j++] = pop();
+            }
+
+            push(c);
+        }
+    }
+
+    while (top != -1)
+        postfix[j++] = pop();
+
+    postfix[j] = '\0';
+
+    printf("Postfix Expression: %s\n", postfix);
+}
+
+int main()
+{
+    char exp[MAX];
+
+    printf("Enter infix expression: ");
+    fgets(exp, MAX, stdin);
+
+    if (validate(exp))
+    {
+        printf("Expression is valid.\n");
+        infixToPostfix(exp);
+    }
+    else
+    {
+        printf("Invalid expression!\n");
+    }
+
+    return 0;
+}
