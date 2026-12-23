@@ -1,0 +1,137 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define SIZE 20
+
+struct Part {
+    char partNo[20], name[30], modelNo[20], desc[100];
+    struct Part *next;
+};
+
+struct Part *table[SIZE] = {NULL};
+
+int hash(char key[]) {
+    int sum = 0, i;
+
+    for (i = 0; key[i] != '\0'; i++)
+        sum += key[i];
+
+    return sum % SIZE;
+}
+
+struct Part* findPart(char key[], int *index) {
+    int i;
+    struct Part *p;
+
+    for (i = 0; i < SIZE; i++) {
+        for (p = table[i]; p != NULL; p = p->next) {
+            if (strcmp(p->partNo, key) == 0 ||
+                strcmp(p->modelNo, key) == 0) {
+                *index = i;
+                return p;
+            }
+        }
+    }
+
+    return NULL;
+}
+
+void addPart() {
+    struct Part *p;
+    int index;
+
+    p = malloc(sizeof(struct Part));
+
+    printf("Enter Part Number: ");
+    scanf("%19s", p->partNo);
+
+    printf("Enter Part Name: ");
+    scanf(" %29[^\n]", p->name);
+
+    printf("Enter Model Number: ");
+    scanf("%19s", p->modelNo);
+
+    printf("Enter Description: ");
+    scanf(" %99[^\n]", p->desc);
+
+    index = hash(p->partNo);
+
+    p->next = table[index];
+    table[index] = p;
+
+    printf("Part added successfully.\n");
+}
+
+void searchPart() {
+    char key[20];
+    int index = -1;
+    struct Part *p;
+
+    printf("Enter Part Number or Model Number: ");
+    scanf("%19s", key);
+
+    p = findPart(key, &index);
+
+    if (p == NULL) {
+        printf("Part not found.\n");
+        return;
+    }
+
+    printf("\nPart Number: %s", p->partNo);
+    printf("\nPart Name: %s", p->name);
+    printf("\nModel Number: %s", p->modelNo);
+    printf("\nDescription: %s\n", p->desc);
+}
+
+void removePart() {
+    char key[20];
+    int index = -1;
+    struct Part *p, *prev = NULL;
+
+    printf("Enter Part Number or Model Number: ");
+    scanf("%19s", key);
+
+    p = findPart(key, &index);
+
+    if (p == NULL) {
+        printf("Part not found.\n");
+        return;
+    }
+
+    if (p == table[index])
+        table[index] = p->next;
+    else {
+        prev = table[index];
+
+        while (prev->next != p)
+            prev = prev->next;
+
+        prev->next = p->next;
+    }
+
+    free(p);
+    printf("Part removed successfully.\n");
+}
+
+int main() {
+    int choice;
+
+    while (1) {
+        printf("\n1.Add Part");
+        printf("\n2.Remove Part");
+        printf("\n3.Search Part");
+        printf("\n4.Exit");
+        printf("\nEnter choice: ");
+
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1: addPart(); break;
+            case 2: removePart(); break;
+            case 3: searchPart(); break;
+            case 4: exit(0);
+            default: printf("Invalid choice!\n");
+        }
+    }
+}
